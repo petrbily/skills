@@ -50,8 +50,14 @@ describe("AcBar", () => {
     const noKey = cloneFixture();
     noKey.ticket = { status: "no-key", acSource: "none", acs: [] };
     const { unmount } = renderBar(noKey);
-    expect(screen.getByText("No Jira ticket found")).toBeInTheDocument();
+    expect(screen.getByText("No Jira task found")).toBeInTheDocument();
     unmount();
+
+    const none = cloneFixture();
+    none.ticket = { status: "none", acSource: "none", acs: [] };
+    const second = renderBar(none);
+    expect(screen.getByText("No Jira task for this MR")).toBeInTheDocument();
+    second.unmount();
 
     const unreadable = cloneFixture();
     unreadable.ticket = {
@@ -61,7 +67,30 @@ describe("AcBar", () => {
       acs: [],
     };
     renderBar(unreadable);
-    expect(screen.getByText("Ticket PROJ-1 could not be read")).toBeInTheDocument();
+    expect(screen.getByText("Jira task PROJ-1 could not be read")).toBeInTheDocument();
+  });
+
+  it("says why a Jira task could not be read", () => {
+    const reasons = [
+      ["acli-missing", "acli is not installed"],
+      ["not-logged-in", "acli is not logged in"],
+      ["not-found", "not found, or no access"],
+    ] as const;
+    for (const [reason, text] of reasons) {
+      const report = cloneFixture();
+      report.ticket = {
+        status: "not-readable",
+        key: "PROJ-1",
+        reason,
+        acSource: "none",
+        acs: [],
+      };
+      const { unmount } = renderBar(report);
+      expect(
+        screen.getByText(`Jira task PROJ-1 could not be read: ${text}`),
+      ).toBeInTheDocument();
+      unmount();
+    }
   });
 
   it("says when the ticket has no ACs", () => {

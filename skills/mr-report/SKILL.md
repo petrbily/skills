@@ -91,21 +91,45 @@ node <skillDir>/runtime/server/cli.mjs collect '<target>'   # !2097 · MR 2097 �
 
 ### 2. Read the ticket
 
-If `ticketKey` is set:
+`collect` looks for a Jira key in the MR's title, branch and description and
+returns it as `ticketKey`. Not every MR has a Jira task.
+
+**No `ticketKey`:** ask the user once: "I couldn't find a Jira key in the MR's
+title, branch or description. Is there a Jira task for this MR? Reply with its
+key or link, or `none`." Do not ask when their request already named a ticket
+(use it) or said there is none. A key such as `PROJ-123` or a Jira link goes to
+`ticket` as below. For `none`, record it:
 
 ```bash
-node <skillDir>/runtime/server/cli.mjs ticket <snapshotDir> <ticketKey>
+node <skillDir>/runtime/server/cli.mjs ticket <snapshotDir> --none
 ```
 
-It prints `status`, `acSource` (`ticket` / `parent` / `none`), `acCount` and
-more `figmaLinks`. The ACs are extracted for you (AC1…ACn, in the
-description's order) and land in the report automatically. Read
-`<snapshotDir>/ticket.md` for the ticket text.
+The report then says "No Jira task for this MR". When nobody can answer (you
+run without the user), skip this step; the report says "No Jira task found".
 
-`not-readable` is not fatal: carry on, and the notes rely on the MR
-description. It usually means `acli` is missing or not logged in; say in your
-final reply that the ticket was not read and that the user can run
-`acli jira auth login --web` and ask for the report again.
+**A key, from `collect` or from the user:**
+
+```bash
+node <skillDir>/runtime/server/cli.mjs ticket <snapshotDir> '<key or Jira link>'
+```
+
+It prints `status`, `reason`, `acSource` (`ticket` / `parent` / `none`),
+`acCount` and more `figmaLinks`. With `status: "read"` the ACs are extracted
+for you (AC1…ACn, in the description's order) and land in the report
+automatically. Read `<snapshotDir>/ticket.md` for the ticket text.
+
+`not-readable` is not fatal. `reason` says why, and what to tell the user:
+
+| `reason`        | Tell the user                                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `acli-missing`  | Ticket context needs acli, the Atlassian CLI (https://developer.atlassian.com/cloud/acli/), then `acli jira auth login --web`. |
+| `not-logged-in` | acli is not logged in: run `acli jira auth login --web`.                                                                       |
+| `not-found`     | The ticket does not exist, or their Jira account cannot see it; ask for the right key.                                         |
+
+Then ask: "Log in (or give me the right key) and I'll retry, or continue
+without the ticket?" A retry runs `ticket` again. To continue without the
+ticket, carry on: the notes rely on the MR description, the report shows why
+the ticket was not read, and your final reply says so.
 
 ### 3. Figma (best effort)
 
@@ -228,7 +252,8 @@ with the URL and a short summary:
 - ACs nothing touches (`AC3 — …`),
 - blocks with "no stated reason",
 - changes deliberately left without a note,
-- anything not read (ticket not readable, Figma unavailable).
+- the Jira task: read, none (the user said so), or not read and why,
+- anything else not read (Figma unavailable).
 
 ## Rules for notes
 

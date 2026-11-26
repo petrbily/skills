@@ -6,6 +6,12 @@ import { plural } from "./copy";
 
 type Tone = "ok" | "warning" | "neutral";
 
+const UNREADABLE: Record<NonNullable<Report["ticket"]["reason"]>, string> = {
+  "acli-missing": "acli is not installed",
+  "not-logged-in": "acli is not logged in",
+  "not-found": "not found, or no access",
+};
+
 const TONE: Record<Tone, string> = {
   ok: "border-border bg-surface-raised text-content",
   warning: "border-warning bg-warning/15 text-content",
@@ -69,9 +75,11 @@ export function AcBar(props: {
   const highlighted = coverage.find((c) => c.ac.id === props.highlightedAcId);
 
   let ticketNote: string | null = null;
-  if (ticket.status === "no-key") ticketNote = "No Jira ticket found";
+  if (ticket.status === "no-key") ticketNote = "No Jira task found";
+  else if (ticket.status === "none") ticketNote = "No Jira task for this MR";
   else if (ticket.status === "not-readable") {
-    ticketNote = `Ticket ${ticket.key ?? ""} could not be read`;
+    ticketNote = `Jira task ${ticket.key ?? ""} could not be read`;
+    if (ticket.reason) ticketNote += `: ${UNREADABLE[ticket.reason]}`;
   } else if (ticket.acs.length === 0) ticketNote = `No ACs found in ${ticket.key ?? ""}`;
 
   return (

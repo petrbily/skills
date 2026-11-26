@@ -1,5 +1,12 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -75,6 +82,11 @@ describe("parseArgs", () => {
     expect(parseArgs([], "/w")).toEqual({ kind: "help", exitCode: 2 });
     expect(parseArgs(["collect"], "/w")).toEqual({ kind: "help", exitCode: 2 });
     expect(parseArgs(["ticket", "/s"], "/w")).toEqual({ kind: "help", exitCode: 2 });
+    expect(parseArgs(["ticket", "/s", "--none"], "/w")).toEqual({
+      kind: "ticket",
+      snapshotDir: "/s",
+      key: null,
+    });
     expect(parseArgs(["frobnicate"], "/w")).toEqual({ kind: "help", exitCode: 2 });
   });
 });
@@ -106,6 +118,24 @@ describe("main", () => {
     // collect reads git objects, so any clone or worktree works, on any branch.
     expect(text).not.toContain("local checkout");
     expect(text).toMatch(/any clone or worktree/);
+  });
+
+  it("ticket --none records that the MR has no Jira task", async () => {
+    expect(await main(["ticket", dir, "--none"], io())).toBe(0);
+    expect(JSON.parse(readFileSync(join(dir, "ticket.json"), "utf8"))).toEqual({
+      status: "none",
+      acSource: "none",
+      acs: [],
+    });
+    expect(readFileSync(join(dir, "ticket.md"), "utf8")).toBe("");
+    expect(JSON.parse(out.join(""))).toMatchObject({ status: "none" });
+  });
+
+  it("ticket refuses something that is not a Jira key or link", async () => {
+    expect(await main(["ticket", dir, "not a key"], io())).toBe(2);
+    expect(err.join("")).toContain(
+      'Not a Jira key or link: "not a key". Use a key such as PROJ-123, a Jira link, or --none.',
+    );
   });
 
   it("open refuses a snapshot that has not been assembled", async () => {

@@ -103,8 +103,14 @@ export const fileEntrySchema = z.object({
 export const acSchema = z.object({ id: nonEmpty, text: nonEmpty });
 
 export const ticketSchema = z.object({
-  status: z.enum(["read", "not-readable", "no-key"]),
+  /**
+   * `no-key`: no key in the MR and nobody asked; `none`: the user said the MR
+   * has no Jira task.
+   */
+  status: z.enum(["read", "not-readable", "no-key", "none"]),
   key: nonEmpty.optional(),
+  /** Why a `not-readable` ticket could not be read, when known. */
+  reason: z.enum(["acli-missing", "not-logged-in", "not-found"]).optional(),
   url: nonEmpty.optional(),
   summary: z.string().optional(),
   descriptionMarkdown: z.string().optional(),

@@ -102,6 +102,16 @@ describe("skill/SKILL.md", () => {
     expect(ticket).toMatch(/not\s+fatal/i);
   });
 
+  it("asks whether there is a Jira task when the MR names none, and says why one could not be read", () => {
+    const ticket = section("2\\. Read the ticket");
+    expect(ticket).toMatch(/Is\s+there\s+a\s+Jira\s+task/i);
+    expect(ticket).toContain("--none");
+    for (const reason of ["acli-missing", "not-logged-in", "not-found"]) {
+      expect(ticket).toContain(reason);
+    }
+    expect(ticket).toMatch(/continue\s+without\s+the\s+ticket/i);
+  });
+
   it("makes Claude Code features optional, with a plain fallback", () => {
     for (const p of paragraphs.filter((p) => p.includes("TodoWrite"))) {
       expect(p).toMatch(/checklist/i);

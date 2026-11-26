@@ -8,11 +8,14 @@ import { CollectError, collectSnapshot } from "./collect/collect";
 import { loadConfig } from "./config";
 import { ensureServer, reportUrl } from "./ensure";
 import { startServer } from "./serve";
+import type { Ticket } from "../src/report/schema";
 import { fetchTicket } from "./ticket/fetch";
+import { parseTicketArg } from "./ticket/key";
 
 export type Command =
   | { kind: "collect"; target: string; repo: string }
-  | { kind: "ticket"; snapshotDir: string; key: string }
+  /** key null: `--none`, the user said the MR has no Jira task. */
+  | { kind: "ticket"; snapshotDir: string; key: string | null }
   | { kind: "assemble"; snapshotDir: string }
   | { kind: "open"; snapshotDir: string }
   | { kind: "serve" }
@@ -21,7 +24,8 @@ export type Command =
 export const USAGE = `mr-report <command>
 
   collect <MR> [--repo <dir>]   Snapshot an MR from git: any clone or worktree (!123, MR 123, 123 or a URL)
-  ticket <snapshotDir> <KEY>    Read the Jira ticket and its ACs into the snapshot
+  ticket <snapshotDir> <KEY>    Read the Jira ticket and its ACs into the snapshot (a key or a Jira link)
+  ticket <snapshotDir> --none   Record that the MR has no Jira task
   assemble <snapshotDir>        Merge analysis.json, validate, and write report.json
   open <snapshotDir>            Start the report server if needed and print the report URL
   serve                         Run the report server in the foreground
@@ -48,7 +52,11 @@ export function parseArgs(argv: string[], cwd: string): Command {
     case "ticket": {
       const [dir, key] = rest;
       if (!dir || !key) return usageError;
-      return { kind: "ticket", snapshotDir: resolve(cwd, dir), key };
+      return {
+        kind: "ticket",
+        snapshotDir: resolve(cwd, dir),
+        key: key === "--none" ? null : key,
+      };
     }
     case "assemble":
     case "open": {
@@ -97,15 +105,28 @@ export async function main(argv: string[], io: Io): Promise<number> {
       }
 
       case "ticket": {
-        const { ticket, markdown, figmaLinks } = await fetchTicket(command.key, {
-          cwd: command.snapshotDir,
-        });
+        let ticket: Ticket = { status: "none", acSource: "none", acs: [] };
+        let markdown = "";
+        let figmaLinks: string[] = [];
+        if (command.key !== null) {
+          const key = parseTicketArg(command.key);
+          if (!key) {
+            io.stderr(
+              `Not a Jira key or link: "${command.key}". Use a key such as PROJ-123, a Jira link, or --none.\n`,
+            );
+            return 2;
+          }
+          ({ ticket, markdown, figmaLinks } = await fetchTicket(key, {
+            cwd: command.snapshotDir,
+          }));
+        }
         await writeFile(join(command.snapshotDir, "ticket.json"), json(ticket));
         await writeFile(join(command.snapshotDir, "ticket.md"), markdown);
         io.stdout(
           json({
             status: ticket.status,
             key: ticket.key,
+            reason: ticket.reason,
             acSource: ticket.acSource,
             parentKey: ticket.parentKey,
             acCount: ticket.acs.length,

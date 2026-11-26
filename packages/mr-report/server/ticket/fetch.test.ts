@@ -135,14 +135,37 @@ describe("fetchTicket", () => {
     expect(markdown).toContain("Parent PROJ-100");
   });
 
-  it("reports a ticket acli cannot read as not-readable", async () => {
-    const { ticket } = await fetchTicket("PROJ-3", { cwd: "/", run });
-    expect(ticket).toEqual({
-      status: "not-readable",
-      key: "PROJ-3",
-      acSource: "none",
-      acs: [],
-    });
+  // `acli jira auth status` exits 1 with "unauthorized" when logged out;
+  // `workitem view` fails with a generic message either way.
+  const failing =
+    (viewCode: number, authCode: number): Runner =>
+    (_cmd, args) =>
+      Promise.resolve(
+        args[1] === "auth"
+          ? { code: authCode, stdout: "", stderr: "" }
+          : { code: viewCode, stdout: "", stderr: "failed to fetch work item details" },
+      );
+  const unreadable = (reason: string) => ({
+    status: "not-readable",
+    key: "PROJ-3",
+    reason,
+    acSource: "none",
+    acs: [],
+  });
+
+  it("says acli is not installed when it cannot be started", async () => {
+    const { ticket } = await fetchTicket("PROJ-3", { cwd: "/", run: failing(127, 127) });
+    expect(ticket).toEqual(unreadable("acli-missing"));
+  });
+
+  it("says acli is not logged in when its auth status fails", async () => {
+    const { ticket } = await fetchTicket("PROJ-3", { cwd: "/", run: failing(1, 1) });
+    expect(ticket).toEqual(unreadable("not-logged-in"));
+  });
+
+  it("says the ticket was not found when acli is logged in but cannot read it", async () => {
+    const { ticket } = await fetchTicket("PROJ-3", { cwd: "/", run: failing(1, 0) });
+    expect(ticket).toEqual(unreadable("not-found"));
   });
 
   it("accepts fields at the top level and plain-text descriptions", async () => {

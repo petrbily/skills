@@ -65,6 +65,18 @@ async function viewIssue(key: string, cwd: string, run: Runner): Promise<Issue |
 }
 
 /**
+ * Why acli could not read a ticket. `workitem view` fails with the same
+ * generic message whether the user is logged out or the ticket is missing, so
+ * ask `auth status`, which fails when logged out. runCommand reports a
+ * missing binary as exit code 127.
+ */
+async function whyUnreadable(cwd: string, run: Runner): Promise<Ticket["reason"]> {
+  const status = await run("acli", ["jira", "auth", "status"], { cwd });
+  if (status.code === 127) return "acli-missing";
+  return status.code === 0 ? "not-found" : "not-logged-in";
+}
+
+/**
  * Reads a Jira ticket with acli and extracts its ACs from the description.
  * A sub-task without its own AC section falls back to its parent story's ACs.
  */
@@ -75,8 +87,9 @@ export async function fetchTicket(
   const run = opts.run ?? runCommand;
   const issue = await viewIssue(key, opts.cwd, run);
   if (!issue) {
+    const reason = await whyUnreadable(opts.cwd, run);
     return {
-      ticket: { status: "not-readable", key, acSource: "none", acs: [] },
+      ticket: { status: "not-readable", key, reason, acSource: "none", acs: [] },
       markdown: "",
       figmaLinks: [],
     };

@@ -19764,8 +19764,14 @@ var fileEntrySchema = external_exports.object({
 });
 var acSchema = external_exports.object({ id: nonEmpty, text: nonEmpty });
 var ticketSchema = external_exports.object({
-  status: external_exports.enum(["read", "not-readable", "no-key"]),
+  /**
+   * `no-key`: no key in the MR and nobody asked; `none`: the user said the MR
+   * has no Jira task.
+   */
+  status: external_exports.enum(["read", "not-readable", "no-key", "none"]),
   key: nonEmpty.optional(),
+  /** Why a `not-readable` ticket could not be read, when known. */
+  reason: external_exports.enum(["acli-missing", "not-logged-in", "not-found"]).optional(),
   url: nonEmpty.optional(),
   summary: external_exports.string().optional(),
   descriptionMarkdown: external_exports.string().optional(),
@@ -21155,12 +21161,18 @@ async function viewIssue(key, cwd, run) {
     ...url2 ? { url: url2 } : {}
   };
 }
+async function whyUnreadable(cwd, run) {
+  const status = await run("acli", ["jira", "auth", "status"], { cwd });
+  if (status.code === 127) return "acli-missing";
+  return status.code === 0 ? "not-found" : "not-logged-in";
+}
 async function fetchTicket(key, opts) {
   const run = opts.run ?? runCommand;
   const issue2 = await viewIssue(key, opts.cwd, run);
   if (!issue2) {
+    const reason = await whyUnreadable(opts.cwd, run);
     return {
-      ticket: { status: "not-readable", key, acSource: "none", acs: [] },
+      ticket: { status: "not-readable", key, reason, acSource: "none", acs: [] },
       markdown: "",
       figmaLinks: []
     };
@@ -21200,11 +21212,28 @@ ${parent.markdown}`;
   return { ticket, markdown, figmaLinks: findFigmaLinks(markdown) };
 }
 
+// server/ticket/key.ts
+var KEY = /^[A-Za-z][A-Za-z0-9_]*-[0-9]+$/;
+function parseTicketArg(arg) {
+  const text = arg.trim();
+  if (KEY.test(text)) return text.toUpperCase();
+  let url2;
+  try {
+    url2 = new URL(text);
+  } catch {
+    return null;
+  }
+  const fromPath = /\/browse\/([^/?#]+)/.exec(url2.pathname)?.[1];
+  const candidate = fromPath ?? url2.searchParams.get("selectedIssue") ?? "";
+  return KEY.test(candidate) ? candidate.toUpperCase() : null;
+}
+
 // server/cli.ts
 var USAGE = `mr-report <command>
 
   collect <MR> [--repo <dir>]   Snapshot an MR from git: any clone or worktree (!123, MR 123, 123 or a URL)
-  ticket <snapshotDir> <KEY>    Read the Jira ticket and its ACs into the snapshot
+  ticket <snapshotDir> <KEY>    Read the Jira ticket and its ACs into the snapshot (a key or a Jira link)
+  ticket <snapshotDir> --none   Record that the MR has no Jira task
   assemble <snapshotDir>        Merge analysis.json, validate, and write report.json
   open <snapshotDir>            Start the report server if needed and print the report URL
   serve                         Run the report server in the foreground
@@ -21230,7 +21259,11 @@ function parseArgs(argv, cwd) {
     case "ticket": {
       const [dir, key] = rest;
       if (!dir || !key) return usageError;
-      return { kind: "ticket", snapshotDir: resolve3(cwd, dir), key };
+      return {
+        kind: "ticket",
+        snapshotDir: resolve3(cwd, dir),
+        key: key === "--none" ? null : key
+      };
     }
     case "assemble":
     case "open": {
@@ -21264,15 +21297,29 @@ async function main(argv, io) {
         return 0;
       }
       case "ticket": {
-        const { ticket, markdown, figmaLinks } = await fetchTicket(command.key, {
-          cwd: command.snapshotDir
-        });
+        let ticket = { status: "none", acSource: "none", acs: [] };
+        let markdown = "";
+        let figmaLinks = [];
+        if (command.key !== null) {
+          const key = parseTicketArg(command.key);
+          if (!key) {
+            io.stderr(
+              `Not a Jira key or link: "${command.key}". Use a key such as PROJ-123, a Jira link, or --none.
+`
+            );
+            return 2;
+          }
+          ({ ticket, markdown, figmaLinks } = await fetchTicket(key, {
+            cwd: command.snapshotDir
+          }));
+        }
         await writeFile3(join8(command.snapshotDir, "ticket.json"), json2(ticket));
         await writeFile3(join8(command.snapshotDir, "ticket.md"), markdown);
         io.stdout(
           json2({
             status: ticket.status,
             key: ticket.key,
+            reason: ticket.reason,
             acSource: ticket.acSource,
             parentKey: ticket.parentKey,
             acCount: ticket.acs.length,

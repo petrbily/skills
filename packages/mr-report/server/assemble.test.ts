@@ -244,6 +244,21 @@ describe("assembleSnapshot", () => {
     });
   });
 
+  it("keeps the user's answer that the MR has no Jira task", async () => {
+    write("ticket.json", { status: "none", acSource: "none", acs: [] });
+    const a = analysis();
+    for (const b of a.blocks)
+      if (b.why.source === "ac") b.why = { source: "none", acIds: [], text: "" };
+    a.groups = a.groups.map((g) => ({
+      ...g,
+      kind: g.kind === "ac" ? "feature" : g.kind,
+      acIds: [],
+    }));
+    write("analysis.json", a);
+    const result = await assembleSnapshot(dir);
+    expect(result.ok ? result.report.ticket.status : result.issues).toBe("none");
+  });
+
   it("requires notes for every commit except merges from the target", async () => {
     write("analysis.json", analysis());
     writeCommits({ analyses: false });

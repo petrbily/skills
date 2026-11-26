@@ -58,8 +58,10 @@ Inside any clone or worktree of the project, on any branch, ask your agent:
 ```
 
 You can also say "make a report of MR 123" or paste the MR URL. Only the MR's
-commits need to be fetched. The agent replies with a URL such as
-`http://127.0.0.1:4380/r/<project>/mr-123`.
+commits need to be fetched. When the MR's title, branch and description name
+no Jira key, the agent asks whether there is a Jira task; answer with its key
+or link, or "none", and the report says "No Jira task for this MR". The agent
+replies with a URL such as `http://127.0.0.1:4380/r/<project>/mr-123`.
 
 Environment overrides: `MR_REPORT_PORT` (default `4380`) and `MR_REPORT_DIR`
 (default `~/.mr-reports`).
