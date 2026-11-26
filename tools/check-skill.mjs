@@ -4,8 +4,9 @@
 // plain-text files only, with a SKILL.md that has name and description.
 //
 //   node tools/check-skill.mjs skills/mr-report
+import { realpathSync } from "node:fs";
 import { lstat, readdir, readFile } from "node:fs/promises";
-import { extname, join, relative, sep } from "node:path";
+import { basename, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const LIMIT = 2_000_000;
@@ -31,11 +32,22 @@ export async function checkSkill(dir) {
 
   if (!files.includes("SKILL.md")) {
     problems.push({ path: ".", problem: "SKILL.md not found" });
-  } else if (!hasNameAndDescription(await readFile(join(dir, "SKILL.md"), "utf8"))) {
-    problems.push({
-      path: "SKILL.md",
-      problem: "SKILL.md is missing name or description frontmatter",
-    });
+  } else {
+    const { name, description } = frontmatter(
+      await readFile(join(dir, "SKILL.md"), "utf8"),
+    );
+    const folder = basename(resolve(dir));
+    if (!name || !description) {
+      problems.push({
+        path: "SKILL.md",
+        problem: "SKILL.md is missing name or description frontmatter",
+      });
+    } else if (name !== folder) {
+      problems.push({
+        path: "SKILL.md",
+        problem: `SKILL.md name "${name}" does not match the folder name "${folder}"`,
+      });
+    }
   }
   return problems;
 }
@@ -77,15 +89,33 @@ async function walk(root, current, problems) {
   return files;
 }
 
-/** @param {string} text */
-function hasNameAndDescription(text) {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
-  if (!match) return false;
-  const front = match[1];
-  return /^name:\s*\S/m.test(front) && /^description:\s*\S/m.test(front);
+/**
+ * The name and description from SKILL.md's frontmatter; empty when missing.
+ * @param {string} text
+ */
+function frontmatter(text) {
+  const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? "";
+  // [ \t]* rather than \s*, which would cross into the next line.
+  const field = (/** @type {string} */ key) =>
+    new RegExp(`^${key}:[ \\t]*(\\S.*?)[ \\t]*$`, "m").exec(front)?.[1] ?? "";
+  return { name: field("name"), description: field("description") };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+/**
+ * Whether this file is the script node was started with. Node resolves
+ * symlinks for the main module, so compare real paths.
+ * @param {string | undefined} argv1
+ */
+function invokedDirectly(argv1) {
+  if (argv1 === undefined) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(argv1);
+  } catch {
+    return false;
+  }
+}
+
+if (invokedDirectly(process.argv[1])) {
   const dir = process.argv[2];
   if (!dir) {
     console.error("usage: node tools/check-skill.mjs <skill dir>");
