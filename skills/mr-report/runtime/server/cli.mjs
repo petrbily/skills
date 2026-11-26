@@ -20400,10 +20400,15 @@ async function collectSnapshot(opts) {
       "This repository has no 'origin' remote, so the project name cannot be derived."
     );
   }
-  const glabError = `Could not read MR !${target.iid} with glab (not found, or not authenticated; run: glab auth status).`;
+  const glabError = `Could not read MR !${target.iid} with glab: the MR does not exist in this project, or glab is not logged in (check with: glab auth status; log in with: glab auth login).`;
   const glab = await run("glab", ["mr", "view", String(target.iid), "--output", "json"], {
     cwd: repo
   });
+  if (glab.code === 127) {
+    throw new CollectError(
+      "glab (the GitLab CLI) is not installed or not on PATH. Install it from https://gitlab.com/gitlab-org/cli, then run: glab auth login"
+    );
+  }
   if (glab.code !== 0) throw new CollectError(glabError);
   let mrJson;
   try {

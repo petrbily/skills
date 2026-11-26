@@ -116,10 +116,16 @@ export async function collectSnapshot(opts: CollectOptions): Promise<CollectResu
     );
   }
 
-  const glabError = `Could not read MR !${target.iid} with glab (not found, or not authenticated; run: glab auth status).`;
+  const glabError = `Could not read MR !${target.iid} with glab: the MR does not exist in this project, or glab is not logged in (check with: glab auth status; log in with: glab auth login).`;
   const glab = await run("glab", ["mr", "view", String(target.iid), "--output", "json"], {
     cwd: repo,
   });
+  // runCommand reports a missing binary as exit code 127.
+  if (glab.code === 127) {
+    throw new CollectError(
+      "glab (the GitLab CLI) is not installed or not on PATH. Install it from https://gitlab.com/gitlab-org/cli, then run: glab auth login",
+    );
+  }
   if (glab.code !== 0) throw new CollectError(glabError);
   let mrJson: z.infer<typeof glabMrSchema>;
   try {

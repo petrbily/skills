@@ -385,7 +385,18 @@ describe("collectSnapshot", () => {
     await expect(
       collectSnapshot({ repoDir: repo, target: "!7", reportsDir, run, now }),
     ).rejects.toThrow(
-      "Could not read MR !7 with glab (not found, or not authenticated; run: glab auth status).",
+      "Could not read MR !7 with glab: the MR does not exist in this project, or glab is not logged in (check with: glab auth status; log in with: glab auth login).",
+    );
+    expect(existsSync(reportsDir)).toBe(false);
+  });
+
+  it("says so when glab is not installed", async () => {
+    // runCommand reports a missing binary as exit code 127.
+    const run = runnerWith(() => ({ code: 127, stdout: "" }));
+    await expect(
+      collectSnapshot({ repoDir: repo, target: "!7", reportsDir, run, now }),
+    ).rejects.toThrow(
+      "glab (the GitLab CLI) is not installed or not on PATH. Install it from https://gitlab.com/gitlab-org/cli, then run: glab auth login",
     );
     expect(existsSync(reportsDir)).toBe(false);
   });

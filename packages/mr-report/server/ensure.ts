@@ -53,7 +53,7 @@ function spawnDetached(cfg: ServerConfig) {
   mkdirSync(cfg.reportsDir, { recursive: true, mode: 0o700 });
   chmodSync(cfg.reportsDir, 0o700);
   const log = openSync(join(cfg.reportsDir, "server.log"), "a");
-  // When bundled, this module lives in dist/server/cli.mjs, the CLI itself.
+  // When bundled, this module lives in runtime/server/cli.mjs, the CLI itself.
   const cli = fileURLToPath(import.meta.url);
   const child = spawn(process.execPath, [cli, "serve"], {
     detached: true,

@@ -13,8 +13,8 @@ export const DEFAULT_PORT = 4380;
 
 /**
  * Port and reports directory come from `MR_REPORT_PORT` / `MR_REPORT_DIR`.
- * The built viewer sits next to the bundled CLI: `dist/server/cli.mjs` →
- * `dist/web`.
+ * The built viewer sits next to the bundled CLI:
+ * `runtime/server/cli.mjs` → `runtime/web`.
  */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   let port = DEFAULT_PORT;
