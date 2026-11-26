@@ -31,11 +31,11 @@ describe("parseMrTarget", () => {
 
 describe("findTicketKey", () => {
   it("takes the key from the branch when the title has none", () => {
-    expect(findTicketKey("Export to CSV", "feature/bp-1234-export")).toBe("BP-1234");
+    expect(findTicketKey("Export to CSV", "feature/abc-1234-export")).toBe("ABC-1234");
   });
 
   it("prefers the title over the branch", () => {
-    expect(findTicketKey("PROJ-7 Export", "feature/bp-1234-export")).toBe("PROJ-7");
+    expect(findTicketKey("PROJ-7 Export", "feature/abc-1234-export")).toBe("PROJ-7");
   });
 
   it("returns null when no source has a key", () => {
