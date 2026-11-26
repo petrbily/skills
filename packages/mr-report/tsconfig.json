@@ -1,0 +1,10 @@
+{
+  "extends": "@skills/config/tsconfig/vite.json",
+  "compilerOptions": {
+    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom", "node"],
+    "resolveJsonModule": true,
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "server/**/*.ts", "*.config.ts"],
+  "exclude": ["node_modules", "dist", "fixtures"]
+}

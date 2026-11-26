@@ -1,0 +1,130 @@
+/**
+ * Design tokens, copied from @internal/tokens in petrbily/internal-apps.
+ *
+ * Import into an app stylesheet after Tailwind:
+ *
+ *   @import "tailwindcss";
+ *   @import "./tokens.css";
+ *
+ * Semantic tokens are declared as plain custom properties on :root and
+ * overridden under .dark, then exposed to Tailwind through `@theme inline`.
+ * `inline` makes each utility emit `var(--surface)` rather than the resolved
+ * colour, so a runtime theme switch works without regenerating CSS.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Brand ramp */
+  --brand-50: oklch(0.97 0.014 254);
+  --brand-100: oklch(0.93 0.032 254);
+  --brand-200: oklch(0.88 0.06 254);
+  --brand-300: oklch(0.8 0.1 254);
+  --brand-400: oklch(0.71 0.15 254);
+  --brand-500: oklch(0.62 0.19 254);
+  --brand-600: oklch(0.54 0.2 254);
+  --brand-700: oklch(0.46 0.17 254);
+  --brand-800: oklch(0.39 0.14 254);
+  --brand-900: oklch(0.33 0.11 254);
+
+  /* Neutral ramp */
+  --neutral-50: oklch(0.985 0.002 250);
+  --neutral-100: oklch(0.96 0.003 250);
+  --neutral-200: oklch(0.92 0.004 250);
+  --neutral-300: oklch(0.86 0.005 250);
+  --neutral-400: oklch(0.7 0.008 250);
+  --neutral-500: oklch(0.56 0.009 250);
+  --neutral-600: oklch(0.45 0.009 250);
+  --neutral-700: oklch(0.37 0.008 250);
+  --neutral-800: oklch(0.27 0.007 250);
+  --neutral-900: oklch(0.2 0.006 250);
+  --neutral-950: oklch(0.145 0.005 250);
+
+  /* Semantic — light */
+  --surface: var(--neutral-50);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: var(--neutral-100);
+  --border: var(--neutral-200);
+  --border-strong: var(--neutral-300);
+
+  --content: var(--neutral-900);
+  --content-muted: var(--neutral-600);
+  --content-subtle: var(--neutral-500);
+  --content-on-accent: oklch(1 0 0);
+
+  --accent: var(--brand-600);
+  --accent-hover: var(--brand-700);
+  --accent-subtle: var(--brand-50);
+
+  --success: oklch(0.6 0.15 150);
+  --warning: oklch(0.75 0.15 80);
+  --danger: oklch(0.58 0.2 25);
+  --danger-subtle: oklch(0.96 0.03 25);
+
+  --focus-ring: var(--brand-500);
+}
+
+.dark {
+  --surface: var(--neutral-950);
+  --surface-raised: var(--neutral-900);
+  --surface-sunken: oklch(0.11 0.005 250);
+  --border: var(--neutral-800);
+  --border-strong: var(--neutral-700);
+
+  --content: var(--neutral-100);
+  --content-muted: var(--neutral-400);
+  --content-subtle: var(--neutral-500);
+  --content-on-accent: oklch(1 0 0);
+
+  --accent: var(--brand-500);
+  --accent-hover: var(--brand-400);
+  --accent-subtle: oklch(0.28 0.07 254);
+
+  --success: oklch(0.7 0.14 150);
+  --warning: oklch(0.8 0.14 80);
+  --danger: oklch(0.68 0.18 25);
+  --danger-subtle: oklch(0.28 0.08 25);
+
+  --focus-ring: var(--brand-400);
+}
+
+@theme inline {
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-content: var(--content);
+  --color-content-muted: var(--content-muted);
+  --color-content-subtle: var(--content-subtle);
+  --color-content-on-accent: var(--content-on-accent);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-subtle: var(--accent-subtle);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+
+  --color-focus-ring: var(--focus-ring);
+
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
+}

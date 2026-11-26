@@ -1,0 +1,936 @@
+{
+  "schemaVersion": 1,
+  "snapshotId": "20261111T120000Z-abc1234",
+  "generatedAt": "2026-11-11T12:00:00.000Z",
+  "mr": {
+    "project": "sample-app",
+    "iid": 42,
+    "title": "PROJ-123 Export expense list to CSV",
+    "url": "https://gitlab.example.com/acme/sample-app/-/merge_requests/42",
+    "author": "dev.example",
+    "sourceBranch": "feature/proj-123-csv-export",
+    "targetBranch": "main",
+    "baseSha": "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c",
+    "headSha": "abc1234def5678901234567890abcdef12345678",
+    "description": "Adds CSV export of the expense list.\n\nCloses PROJ-123."
+  },
+  "ticket": {
+    "status": "read",
+    "key": "PROJ-123",
+    "url": "https://example.atlassian.net/browse/PROJ-123",
+    "summary": "Export expense list to CSV",
+    "descriptionMarkdown": "Users want to take their expenses into a spreadsheet.\n\n## Acceptance criteria\n\n- Export button on the expense list\n- Export respects active filters\n- Dates use the user's locale format",
+    "acSource": "ticket",
+    "acs": [
+      {
+        "id": "AC1",
+        "text": "Export button on the expense list"
+      },
+      {
+        "id": "AC2",
+        "text": "Export respects active filters"
+      },
+      {
+        "id": "AC3",
+        "text": "Dates use the user's locale format"
+      }
+    ]
+  },
+  "figma": {
+    "status": "not-linked",
+    "frames": []
+  },
+  "files": [
+    {
+      "path": "src/export/exportCsv.ts",
+      "status": "added",
+      "kind": "text",
+      "oldLineCount": 0,
+      "newLineCount": 6,
+      "changes": [
+        {
+          "new": {
+            "start": 1,
+            "end": 6
+          }
+        }
+      ],
+      "uncovered": [],
+      "noNote": false
+    },
+    {
+      "path": "src/expenses/ExpenseList.tsx",
+      "status": "modified",
+      "kind": "text",
+      "oldLineCount": 13,
+      "newLineCount": 18,
+      "changes": [
+        {
+          "new": {
+            "start": 2,
+            "end": 2
+          }
+        },
+        {
+          "old": {
+            "start": 7,
+            "end": 7
+          },
+          "new": {
+            "start": 8,
+            "end": 11
+          }
+        },
+        {
+          "new": {
+            "start": 15,
+            "end": 15
+          }
+        }
+      ],
+      "uncovered": [
+        {
+          "side": "new",
+          "start": 15,
+          "end": 15
+        }
+      ],
+      "noNote": false
+    },
+    {
+      "path": "src/expenses/ExpenseRow.tsx",
+      "status": "modified",
+      "kind": "text",
+      "oldLineCount": 16,
+      "newLineCount": 13,
+      "changes": [
+        {
+          "old": {
+            "start": 2,
+            "end": 5
+          },
+          "new": {
+            "start": 2,
+            "end": 2
+          }
+        }
+      ],
+      "uncovered": [],
+      "noNote": false
+    },
+    {
+      "path": "src/utils/format.ts",
+      "status": "added",
+      "kind": "text",
+      "oldLineCount": 0,
+      "newLineCount": 3,
+      "changes": [
+        {
+          "new": {
+            "start": 1,
+            "end": 3
+          }
+        }
+      ],
+      "uncovered": [],
+      "noNote": false
+    },
+    {
+      "path": "src/export/exportCsv.test.ts",
+      "status": "added",
+      "kind": "text",
+      "oldLineCount": 0,
+      "newLineCount": 10,
+      "changes": [
+        {
+          "new": {
+            "start": 1,
+            "end": 10
+          }
+        }
+      ],
+      "uncovered": [],
+      "noNote": false
+    },
+    {
+      "path": "src/expenses/renamed file.ts",
+      "oldPath": "src/expenses/old name#1.ts",
+      "status": "renamed",
+      "kind": "text",
+      "oldLineCount": 2,
+      "newLineCount": 2,
+      "changes": [
+        {
+          "old": {
+            "start": 2,
+            "end": 2
+          },
+          "new": {
+            "start": 2,
+            "end": 2
+          }
+        }
+      ],
+      "uncovered": [],
+      "noNote": false
+    },
+    {
+      "path": "package-lock.json",
+      "status": "modified",
+      "kind": "generated",
+      "oldLineCount": 5,
+      "newLineCount": 7,
+      "changes": [
+        {
+          "old": {
+            "start": 4,
+            "end": 4
+          },
+          "new": {
+            "start": 4,
+            "end": 6
+          }
+        }
+      ],
+      "uncovered": [],
+      "noNote": false
+    },
+    {
+      "path": "docs/screenshot.png",
+      "status": "added",
+      "kind": "binary",
+      "oldLineCount": 0,
+      "newLineCount": 0,
+      "changes": [],
+      "uncovered": [],
+      "noNote": true
+    }
+  ],
+  "groups": [
+    {
+      "id": "g-ac1",
+      "kind": "ac",
+      "title": "Export button on the expense list",
+      "acIds": [
+        "AC1"
+      ],
+      "blockIds": [
+        "b2"
+      ]
+    },
+    {
+      "id": "g-ac2",
+      "kind": "ac",
+      "title": "Export respects active filters",
+      "acIds": [
+        "AC2"
+      ],
+      "blockIds": [
+        "b1"
+      ]
+    },
+    {
+      "id": "g-carried",
+      "kind": "carried",
+      "title": "Carried along",
+      "acIds": [],
+      "blockIds": [
+        "b3",
+        "b6"
+      ]
+    },
+    {
+      "id": "g-tests",
+      "kind": "tests",
+      "title": "Tests",
+      "acIds": [],
+      "blockIds": [
+        "b4"
+      ]
+    },
+    {
+      "id": "g-unexplained",
+      "kind": "unexplained",
+      "title": "Unexplained",
+      "acIds": [],
+      "blockIds": [
+        "b5"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "b1",
+      "title": "exportCsv(): new function",
+      "change": "added",
+      "ranges": [
+        {
+          "path": "src/export/exportCsv.ts",
+          "new": {
+            "start": 1,
+            "end": 6
+          }
+        }
+      ],
+      "what": "Builds the CSV text from the expenses that are visible right now. It reuses applyFilters(), so the file matches what is on screen.",
+      "why": {
+        "source": "ac",
+        "acIds": [
+          "AC2"
+        ],
+        "text": "Export respects active filters"
+      },
+      "tests": {
+        "status": "in-mr",
+        "refs": [
+          {
+            "path": "src/export/exportCsv.test.ts",
+            "line": 3,
+            "inMr": true
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "id": "b2",
+      "title": "Header: export button added",
+      "change": "changed",
+      "ranges": [
+        {
+          "path": "src/expenses/ExpenseList.tsx",
+          "old": {
+            "start": 7,
+            "end": 7
+          },
+          "new": {
+            "start": 8,
+            "end": 11
+          }
+        },
+        {
+          "path": "src/expenses/ExpenseList.tsx",
+          "new": {
+            "start": 2,
+            "end": 2
+          }
+        }
+      ],
+      "what": "Passes the current rows and filters into the new ExportButton in the list header.",
+      "why": {
+        "source": "ac",
+        "acIds": [
+          "AC1"
+        ],
+        "text": "Export button on the expense list"
+      },
+      "tests": {
+        "status": "none",
+        "refs": []
+      },
+      "warnings": []
+    },
+    {
+      "id": "b3",
+      "title": "formatAmount(): moved, not changed",
+      "change": "moved",
+      "ranges": [
+        {
+          "path": "src/expenses/ExpenseRow.tsx",
+          "old": {
+            "start": 2,
+            "end": 5
+          },
+          "new": {
+            "start": 2,
+            "end": 2
+          }
+        },
+        {
+          "path": "src/utils/format.ts",
+          "new": {
+            "start": 1,
+            "end": 3
+          }
+        }
+      ],
+      "what": "Moved out of ExpenseRow into utils/format.ts. The body is identical; ExpenseRow now imports it.",
+      "why": {
+        "source": "inferred",
+        "acIds": [],
+        "text": "Probably moved so the CSV export can reuse it."
+      },
+      "tests": {
+        "status": "in-repo",
+        "refs": [
+          {
+            "path": "src/expenses/ExpenseRow.test.tsx",
+            "line": 12,
+            "inMr": false
+          }
+        ]
+      },
+      "callers": {
+        "count": 6,
+        "allUpdated": true,
+        "refs": [
+          {
+            "path": "src/expenses/ExpenseRow.tsx",
+            "line": 10,
+            "inMr": true
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "id": "b4",
+      "title": "exportCsv tests: filter case",
+      "change": "added",
+      "ranges": [
+        {
+          "path": "src/export/exportCsv.test.ts",
+          "new": {
+            "start": 1,
+            "end": 10
+          }
+        }
+      ],
+      "what": "One test checking that only rows matching the active category end up in the CSV.",
+      "why": {
+        "source": "ac",
+        "acIds": [
+          "AC2"
+        ],
+        "text": "Export respects active filters"
+      },
+      "tests": {
+        "status": "not-applicable",
+        "refs": []
+      },
+      "warnings": []
+    },
+    {
+      "id": "b5",
+      "title": "Lockfile: date-fns added",
+      "change": "changed",
+      "ranges": [
+        {
+          "path": "package-lock.json"
+        }
+      ],
+      "what": "Adds date-fns 3.6.0 to the lockfile. No package.json change in this MR declares it.",
+      "why": {
+        "source": "none",
+        "acIds": [],
+        "text": ""
+      },
+      "tests": {
+        "status": "not-applicable",
+        "refs": []
+      },
+      "warnings": []
+    },
+    {
+      "id": "b6",
+      "title": "Constants file renamed, page size 20 → 50",
+      "change": "changed",
+      "ranges": [
+        {
+          "path": "src/expenses/renamed file.ts",
+          "old": {
+            "start": 2,
+            "end": 2
+          },
+          "new": {
+            "start": 2,
+            "end": 2
+          }
+        }
+      ],
+      "what": "The file is renamed and PAGE_SIZE goes from 20 to 50.",
+      "why": {
+        "source": "none",
+        "acIds": [],
+        "text": ""
+      },
+      "tests": {
+        "status": "none",
+        "refs": []
+      },
+      "warnings": []
+    }
+  ],
+  "commits": [
+    {
+      "sha": "11a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4",
+      "parents": [
+        "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c"
+      ],
+      "title": "Add CSV export of the expense list",
+      "message": "Add CSV export of the expense list\n\nExport button in the list header; the export respects the active filters.\n\nRefs PROJ-123",
+      "author": "dev.example",
+      "authoredAt": "2026-11-10T09:15:00+01:00",
+      "isMerge": false,
+      "fromTarget": false,
+      "diffAgainst": "parent",
+      "files": [
+        {
+          "path": "src/export/exportCsv.ts",
+          "status": "added",
+          "kind": "text",
+          "oldLineCount": 0,
+          "newLineCount": 6,
+          "changes": [
+            {
+              "new": {
+                "start": 1,
+                "end": 6
+              }
+            }
+          ],
+          "uncovered": [],
+          "noNote": false
+        },
+        {
+          "path": "src/expenses/ExpenseList.tsx",
+          "status": "modified",
+          "kind": "text",
+          "oldLineCount": 13,
+          "newLineCount": 18,
+          "changes": [
+            {
+              "new": {
+                "start": 2,
+                "end": 2
+              }
+            },
+            {
+              "old": {
+                "start": 7,
+                "end": 7
+              },
+              "new": {
+                "start": 8,
+                "end": 11
+              }
+            },
+            {
+              "new": {
+                "start": 15,
+                "end": 15
+              }
+            }
+          ],
+          "uncovered": [
+            {
+              "side": "new",
+              "start": 15,
+              "end": 15
+            }
+          ],
+          "noNote": false
+        },
+        {
+          "path": "src/export/exportCsv.test.ts",
+          "status": "added",
+          "kind": "text",
+          "oldLineCount": 0,
+          "newLineCount": 10,
+          "changes": [
+            {
+              "new": {
+                "start": 1,
+                "end": 10
+              }
+            }
+          ],
+          "uncovered": [],
+          "noNote": false
+        }
+      ],
+      "groups": [
+        {
+          "id": "g-ac1",
+          "kind": "ac",
+          "title": "Export button on the expense list",
+          "acIds": [
+            "AC1"
+          ],
+          "blockIds": [
+            "b2"
+          ]
+        },
+        {
+          "id": "g-ac2",
+          "kind": "ac",
+          "title": "Export respects active filters",
+          "acIds": [
+            "AC2"
+          ],
+          "blockIds": [
+            "b1"
+          ]
+        },
+        {
+          "id": "g-tests",
+          "kind": "tests",
+          "title": "Tests",
+          "acIds": [],
+          "blockIds": [
+            "b4"
+          ]
+        }
+      ],
+      "blocks": [
+        {
+          "id": "b1",
+          "title": "exportCsv(): new function",
+          "change": "added",
+          "ranges": [
+            {
+              "path": "src/export/exportCsv.ts",
+              "new": {
+                "start": 1,
+                "end": 6
+              }
+            }
+          ],
+          "what": "Builds the CSV text from the expenses that are visible right now. It reuses applyFilters(), so the file matches what is on screen.",
+          "why": {
+            "source": "ac",
+            "acIds": [
+              "AC2"
+            ],
+            "text": "Export respects active filters"
+          },
+          "tests": {
+            "status": "in-mr",
+            "refs": [
+              {
+                "path": "src/export/exportCsv.test.ts",
+                "line": 3,
+                "inMr": true
+              }
+            ]
+          },
+          "warnings": []
+        },
+        {
+          "id": "b2",
+          "title": "Header: export button added",
+          "change": "changed",
+          "ranges": [
+            {
+              "path": "src/expenses/ExpenseList.tsx",
+              "old": {
+                "start": 7,
+                "end": 7
+              },
+              "new": {
+                "start": 8,
+                "end": 11
+              }
+            },
+            {
+              "path": "src/expenses/ExpenseList.tsx",
+              "new": {
+                "start": 2,
+                "end": 2
+              }
+            }
+          ],
+          "what": "Passes the current rows and filters into the new ExportButton in the list header.",
+          "why": {
+            "source": "ac",
+            "acIds": [
+              "AC1"
+            ],
+            "text": "Export button on the expense list"
+          },
+          "tests": {
+            "status": "none",
+            "refs": []
+          },
+          "warnings": []
+        },
+        {
+          "id": "b4",
+          "title": "exportCsv tests: filter case",
+          "change": "added",
+          "ranges": [
+            {
+              "path": "src/export/exportCsv.test.ts",
+              "new": {
+                "start": 1,
+                "end": 10
+              }
+            }
+          ],
+          "what": "One test checking that only rows matching the active category end up in the CSV.",
+          "why": {
+            "source": "ac",
+            "acIds": [
+              "AC2"
+            ],
+            "text": "Export respects active filters"
+          },
+          "tests": {
+            "status": "not-applicable",
+            "refs": []
+          },
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "sha": "22b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5",
+      "parents": [
+        "11a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4",
+        "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c"
+      ],
+      "title": "Merge branch 'main' into feature/proj-123-csv-export",
+      "message": "Merge branch 'main' into feature/proj-123-csv-export\n",
+      "author": "dev.example",
+      "authoredAt": "2026-11-10T14:00:00+01:00",
+      "isMerge": true,
+      "fromTarget": true,
+      "diffAgainst": "auto-merge",
+      "files": [],
+      "groups": [],
+      "blocks": []
+    },
+    {
+      "sha": "abc1234def5678901234567890abcdef12345678",
+      "parents": [
+        "22b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5"
+      ],
+      "title": "Move formatAmount to utils",
+      "message": "Move formatAmount to utils\n\nSo the CSV export can reuse it. Also renames the constants file.",
+      "author": "dev.example",
+      "authoredAt": "2026-11-11T11:40:00+01:00",
+      "isMerge": false,
+      "fromTarget": false,
+      "diffAgainst": "parent",
+      "files": [
+        {
+          "path": "src/expenses/ExpenseRow.tsx",
+          "status": "modified",
+          "kind": "text",
+          "oldLineCount": 16,
+          "newLineCount": 13,
+          "changes": [
+            {
+              "old": {
+                "start": 2,
+                "end": 5
+              },
+              "new": {
+                "start": 2,
+                "end": 2
+              }
+            }
+          ],
+          "uncovered": [],
+          "noNote": false
+        },
+        {
+          "path": "src/utils/format.ts",
+          "status": "added",
+          "kind": "text",
+          "oldLineCount": 0,
+          "newLineCount": 3,
+          "changes": [
+            {
+              "new": {
+                "start": 1,
+                "end": 3
+              }
+            }
+          ],
+          "uncovered": [],
+          "noNote": false
+        },
+        {
+          "path": "src/expenses/renamed file.ts",
+          "oldPath": "src/expenses/old name#1.ts",
+          "status": "renamed",
+          "kind": "text",
+          "oldLineCount": 2,
+          "newLineCount": 2,
+          "changes": [
+            {
+              "old": {
+                "start": 2,
+                "end": 2
+              },
+              "new": {
+                "start": 2,
+                "end": 2
+              }
+            }
+          ],
+          "uncovered": [],
+          "noNote": false
+        },
+        {
+          "path": "package-lock.json",
+          "status": "modified",
+          "kind": "generated",
+          "oldLineCount": 5,
+          "newLineCount": 7,
+          "changes": [
+            {
+              "old": {
+                "start": 4,
+                "end": 4
+              },
+              "new": {
+                "start": 4,
+                "end": 6
+              }
+            }
+          ],
+          "uncovered": [],
+          "noNote": false
+        },
+        {
+          "path": "docs/screenshot.png",
+          "status": "added",
+          "kind": "binary",
+          "oldLineCount": 0,
+          "newLineCount": 0,
+          "changes": [],
+          "uncovered": [],
+          "noNote": true
+        }
+      ],
+      "groups": [
+        {
+          "id": "g-carried",
+          "kind": "carried",
+          "title": "Carried along",
+          "acIds": [],
+          "blockIds": [
+            "b3",
+            "b6"
+          ]
+        },
+        {
+          "id": "g-unexplained",
+          "kind": "unexplained",
+          "title": "Unexplained",
+          "acIds": [],
+          "blockIds": [
+            "b5"
+          ]
+        }
+      ],
+      "blocks": [
+        {
+          "id": "b3",
+          "title": "formatAmount(): moved, not changed",
+          "change": "moved",
+          "ranges": [
+            {
+              "path": "src/expenses/ExpenseRow.tsx",
+              "old": {
+                "start": 2,
+                "end": 5
+              },
+              "new": {
+                "start": 2,
+                "end": 2
+              }
+            },
+            {
+              "path": "src/utils/format.ts",
+              "new": {
+                "start": 1,
+                "end": 3
+              }
+            }
+          ],
+          "what": "Moved out of ExpenseRow into utils/format.ts. The body is identical; ExpenseRow now imports it.",
+          "why": {
+            "source": "commit",
+            "acIds": [],
+            "text": "So the CSV export can reuse it."
+          },
+          "tests": {
+            "status": "in-repo",
+            "refs": [
+              {
+                "path": "src/expenses/ExpenseRow.test.tsx",
+                "line": 12,
+                "inMr": false
+              }
+            ]
+          },
+          "callers": {
+            "count": 6,
+            "allUpdated": true,
+            "refs": [
+              {
+                "path": "src/expenses/ExpenseRow.tsx",
+                "line": 10,
+                "inMr": true
+              }
+            ]
+          },
+          "warnings": []
+        },
+        {
+          "id": "b5",
+          "title": "Lockfile: date-fns added",
+          "change": "changed",
+          "ranges": [
+            {
+              "path": "package-lock.json"
+            }
+          ],
+          "what": "Adds date-fns 3.6.0 to the lockfile. No package.json change in this MR declares it.",
+          "why": {
+            "source": "none",
+            "acIds": [],
+            "text": ""
+          },
+          "tests": {
+            "status": "not-applicable",
+            "refs": []
+          },
+          "warnings": []
+        },
+        {
+          "id": "b6",
+          "title": "Constants file renamed, page size 20 → 50",
+          "change": "changed",
+          "ranges": [
+            {
+              "path": "src/expenses/renamed file.ts",
+              "old": {
+                "start": 2,
+                "end": 2
+              },
+              "new": {
+                "start": 2,
+                "end": 2
+              }
+            }
+          ],
+          "what": "The file is renamed and PAGE_SIZE goes from 20 to 50.",
+          "why": {
+            "source": "none",
+            "acIds": [],
+            "text": ""
+          },
+          "tests": {
+            "status": "none",
+            "refs": []
+          },
+          "warnings": []
+        }
+      ]
+    }
+  ]
+}

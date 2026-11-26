@@ -1,0 +1,96 @@
+// @vitest-environment node
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import { main, parseArgs } from "./cli";
+
+describe("parseArgs", () => {
+  it("parses collect with and without --repo", () => {
+    expect(parseArgs(["collect", "!7"], "/work")).toEqual({
+      kind: "collect",
+      target: "!7",
+      repo: "/work",
+    });
+    expect(parseArgs(["collect", "MR 7", "--repo", "/r"], "/work")).toEqual({
+      kind: "collect",
+      target: "MR 7",
+      repo: "/r",
+    });
+  });
+
+  it("parses ticket, assemble, open and serve", () => {
+    expect(parseArgs(["ticket", "/s", "PROJ-1"], "/w")).toEqual({
+      kind: "ticket",
+      snapshotDir: "/s",
+      key: "PROJ-1",
+    });
+    expect(parseArgs(["assemble", "/s"], "/w")).toEqual({
+      kind: "assemble",
+      snapshotDir: "/s",
+    });
+    expect(parseArgs(["open", "/s"], "/w")).toEqual({ kind: "open", snapshotDir: "/s" });
+    expect(parseArgs(["serve"], "/w")).toEqual({ kind: "serve" });
+  });
+
+  it("resolves relative snapshot directories against the working directory", () => {
+    expect(parseArgs(["assemble", "snap"], "/w")).toEqual({
+      kind: "assemble",
+      snapshotDir: "/w/snap",
+    });
+  });
+
+  it("shows help on request, and as an error for missing arguments or unknown commands", () => {
+    expect(parseArgs(["help"], "/w")).toEqual({ kind: "help", exitCode: 0 });
+    expect(parseArgs(["--help"], "/w")).toEqual({ kind: "help", exitCode: 0 });
+    expect(parseArgs([], "/w")).toEqual({ kind: "help", exitCode: 2 });
+    expect(parseArgs(["collect"], "/w")).toEqual({ kind: "help", exitCode: 2 });
+    expect(parseArgs(["ticket", "/s"], "/w")).toEqual({ kind: "help", exitCode: 2 });
+    expect(parseArgs(["frobnicate"], "/w")).toEqual({ kind: "help", exitCode: 2 });
+  });
+});
+
+describe("main", () => {
+  let dir: string;
+  let out: string[];
+  let err: string[];
+  const io = () => ({
+    stdout: (s: string) => out.push(s),
+    stderr: (s: string) => err.push(s),
+    cwd: dir,
+    env: { MR_REPORT_DIR: dir },
+  });
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "mr-report-cli-"));
+    out = [];
+    err = [];
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("help lists every command", async () => {
+    expect(await main(["help"], io())).toBe(0);
+    const text = out.join("");
+    for (const command of ["collect", "ticket", "assemble", "open", "serve"]) {
+      expect(text).toContain(command);
+    }
+  });
+
+  it("open refuses a snapshot that has not been assembled", async () => {
+    expect(await main(["open", dir], io())).toBe(2);
+    expect(err.join("")).toContain("Run assemble first.");
+  });
+
+  it("assemble prints the issues as JSON and exits 1 when it cannot build a report", async () => {
+    expect(await main(["assemble", dir], io())).toBe(1);
+    const result = JSON.parse(out.join("")) as { ok: boolean; issues: unknown[] };
+    expect(result.ok).toBe(false);
+    expect(result.issues).toContainEqual({ path: "analysis.json", message: "not found" });
+  });
+
+  it("collect reports a bad target on stderr with exit code 2", async () => {
+    expect(await main(["collect", "nope", "--repo", dir], io())).toBe(2);
+    expect(err.join("")).toContain('Not an MR reference: "nope"');
+  });
+});
