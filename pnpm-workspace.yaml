@@ -1,0 +1,7 @@
+packages:
+  - "packages/*"
+
+# pnpm blocks dependency lifecycle scripts by default. Only the packages
+# listed here may run theirs. Add an entry with `pnpm approve-builds <pkg>`.
+allowBuilds:
+  esbuild: true

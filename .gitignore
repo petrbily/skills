@@ -1,0 +1,12 @@
+node_modules/
+.turbo/
+coverage/
+*.tsbuildinfo
+*.log
+.DS_Store
+
+.env
+.env.*
+
+# skills/mr-report/runtime/ is build output that IS committed: a skill installs
+# straight from this repository, so do not ignore it.
