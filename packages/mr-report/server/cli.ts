@@ -1,6 +1,7 @@
+import { realpathSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 import { assembleSnapshot } from "./assemble";
 import { CollectError, collectSnapshot } from "./collect/collect";
@@ -185,11 +186,23 @@ function isUserStop(error: unknown): boolean {
   );
 }
 
-const invokedDirectly =
-  process.argv[1] !== undefined &&
-  import.meta.url === pathToFileURL(process.argv[1]).href;
+/**
+ * Whether this module is the script node was started with. Node resolves
+ * symlinks for the main module, so `moduleUrl` is the real path while `argv1`
+ * is the path as typed; they differ when the skill folder is a link
+ * (`~/.claude/skills/mr-report` → `~/.agents/skills/mr-report`). Compare real
+ * paths.
+ */
+export function invokedDirectly(moduleUrl: string, argv1: string | undefined): boolean {
+  if (argv1 === undefined) return false;
+  try {
+    return realpathSync(fileURLToPath(moduleUrl)) === realpathSync(argv1);
+  } catch {
+    return false;
+  }
+}
 
-if (invokedDirectly) {
+if (invokedDirectly(import.meta.url, process.argv[1])) {
   void main(process.argv.slice(2), {
     stdout: (text) => process.stdout.write(text),
     stderr: (text) => process.stderr.write(text),

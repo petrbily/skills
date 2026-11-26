@@ -5,9 +5,10 @@ var __export = (target, all) => {
 };
 
 // server/cli.ts
+import { realpathSync } from "fs";
 import { readFile as readFile3, writeFile as writeFile3 } from "fs/promises";
 import { join as join8, resolve as resolve3 } from "path";
-import { pathToFileURL } from "url";
+import { fileURLToPath as fileURLToPath3 } from "url";
 
 // server/assemble.ts
 import { readFile, readdir, writeFile } from "fs/promises";
@@ -21328,8 +21329,15 @@ function isUserStop(error62) {
   const message = error62.message ?? "";
   return message.startsWith("Port ") || message.startsWith("The report server did not start") || message.startsWith("MR_REPORT_PORT") || error62.code === "EADDRINUSE";
 }
-var invokedDirectly = process.argv[1] !== void 0 && import.meta.url === pathToFileURL(process.argv[1]).href;
-if (invokedDirectly) {
+function invokedDirectly(moduleUrl, argv1) {
+  if (argv1 === void 0) return false;
+  try {
+    return realpathSync(fileURLToPath3(moduleUrl)) === realpathSync(argv1);
+  } catch {
+    return false;
+  }
+}
+if (invokedDirectly(import.meta.url, process.argv[1])) {
   void main(process.argv.slice(2), {
     stdout: (text) => process.stdout.write(text),
     stderr: (text) => process.stderr.write(text),
@@ -21341,6 +21349,7 @@ if (invokedDirectly) {
 }
 export {
   USAGE,
+  invokedDirectly,
   main,
   parseArgs
 };

@@ -1,10 +1,38 @@
 // @vitest-environment node
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { main, parseArgs } from "./cli";
+import { invokedDirectly, main, parseArgs } from "./cli";
+
+describe("invokedDirectly", () => {
+  let dir: string;
+  let cli: string;
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "mr-report-main-"));
+    mkdirSync(join(dir, "agents", "mr-report"), { recursive: true });
+    mkdirSync(join(dir, "claude"));
+    cli = join(dir, "agents", "mr-report", "cli.mjs");
+    writeFileSync(cli, "");
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  // Node resolves symlinks for the main module, so import.meta.url is the real
+  // path while argv[1] is the path the user typed.
+  it("is true when node runs the CLI through a symlinked skill folder", () => {
+    symlinkSync(join(dir, "agents", "mr-report"), join(dir, "claude", "mr-report"));
+    const typed = join(dir, "claude", "mr-report", "cli.mjs");
+    expect(invokedDirectly(pathToFileURL(cli).href, typed)).toBe(true);
+  });
+
+  it("is true for the real path and false for another file or no file", () => {
+    expect(invokedDirectly(pathToFileURL(cli).href, cli)).toBe(true);
+    expect(invokedDirectly(pathToFileURL(cli).href, join(dir, "other.mjs"))).toBe(false);
+    expect(invokedDirectly(pathToFileURL(cli).href, undefined)).toBe(false);
+  });
+});
 
 describe("parseArgs", () => {
   it("parses collect with and without --repo", () => {
