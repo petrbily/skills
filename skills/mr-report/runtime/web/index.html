@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MR Report</title>
+    <script>
+      // Runs before first paint so a reload does not flash the wrong theme.
+      // Reads the keys @skills/daylight writes (daylight:preference and
+      // daylight:schedule); keep them in sync. The viewer's default is "system".
+      (function () {
+        try {
+          var preference = localStorage.getItem("daylight:preference");
+          if (!/^(light|dark|system|sun)$/.test(preference)) preference = "system";
+          var system = matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+          var theme = preference;
+          if (preference === "system") theme = system;
+          if (preference === "sun") {
+            var schedule = JSON.parse(localStorage.getItem("daylight:schedule") || "null");
+            theme = schedule && Date.now() < schedule.until ? schedule.theme : system;
+          }
+          document.documentElement.classList.toggle("dark", theme === "dark");
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-B0lrs759.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/monaco-base-CxuSVQib.js">
+    <link rel="modulepreload" crossorigin href="/assets/monaco-editor-browser-BPQ7dxkf.js">
+    <link rel="modulepreload" crossorigin href="/assets/monaco-editor-common-DCbAUx3c.js">
+    <link rel="modulepreload" crossorigin href="/assets/monaco-editor-standalone-DJ1lTobc.js">
+    <link rel="modulepreload" crossorigin href="/assets/monaco-editor-contrib-BEUnRAG1.js">
+    <link rel="modulepreload" crossorigin href="/assets/monaco-rest-D67vRyoW.js">
+    <link rel="stylesheet" crossorigin href="/assets/monaco-base-CQeOOFJU.css">
+    <link rel="stylesheet" crossorigin href="/assets/monaco-editor-browser-60vFbCOb.css">
+    <link rel="stylesheet" crossorigin href="/assets/monaco-editor-standalone-Y9VPt_gn.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-BeMIprH9.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
