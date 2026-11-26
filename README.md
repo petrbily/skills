@@ -27,8 +27,6 @@ npx skills add petrbily/skills --skill mr-report -g
 `-g` installs once for your user, and the skill then works in every
 repository you review. That is the recommended setup.
 
-From the skills.sh pack: `npx skills add https://skills.sh/p/<pack-id> -g`.
-
 Without `-g`, the skills CLI installs into the current project: about 5 MB of
 plain text in `.agents/skills/mr-report`, plus a link for each agent (such as
 `.claude/skills/mr-report`) and a `skills-lock.json`. Do that only if your
@@ -91,6 +89,9 @@ Environment overrides: `MR_REPORT_PORT` (default `4380`) and `MR_REPORT_DIR`
 macOS and Linux. Windows is not supported yet.
 
 ## Development
+
+Node.js 22.23 or newer is needed here (older Node 22 releases bundle a corepack
+that cannot start pnpm 12).
 
 ```sh
 corepack enable

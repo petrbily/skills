@@ -15,4 +15,4 @@ npx skills add petrbily/skills --skill mr-report -g
   generated from `packages/mr-report`.
 
 Prerequisites, login, privacy and development notes are in the
-[repository README](../../README.md).
+[repository README](https://github.com/petrbily/skills#readme).

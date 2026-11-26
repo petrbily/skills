@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          # Newer Node 22 releases bundle a corepack that can start pnpm 12.
+          check-latest: true
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check

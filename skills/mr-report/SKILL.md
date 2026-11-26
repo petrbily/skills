@@ -6,7 +6,7 @@ description: Generate an annotated, local report of a GitLab merge request for i
 # MR report
 
 Explains a merge request; it does **not** judge it. No findings, severities or
-suggestions — that is `code-review-log` / `code-review`. The reviewer reads the
+suggestions — that is the job of a code review. The reviewer reads the
 real diff in the viewer; your notes sit next to it and must make that reading
 faster and more trustworthy.
 
