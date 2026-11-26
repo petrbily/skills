@@ -88,6 +88,21 @@ export async function collectSnapshot(opts: CollectOptions): Promise<CollectResu
   const now = opts.now ?? (() => new Date());
   const target = parseMrTarget(opts.target);
 
+  // merge-tree --write-tree (2.38) and check-attr --source (2.40) fall back
+  // quietly on older git, which would leave merges from main unhidden.
+  const version = await run("git", ["--version"], { cwd: opts.repoDir });
+  if (version.code !== 0) throw new CollectError("git is not installed or not on PATH.");
+  const found = /git version (\d+)\.(\d+)[.\d]*/.exec(version.stdout);
+  if (
+    found &&
+    (Number(found[1]) < 2 || (Number(found[1]) === 2 && Number(found[2]) < 40))
+  ) {
+    const shown = found[0].slice("git version ".length);
+    throw new CollectError(
+      `mr-report needs git 2.40 or newer; this is git ${shown}. Update git and run collect again.`,
+    );
+  }
+
   const top = await run("git", ["rev-parse", "--show-toplevel"], { cwd: opts.repoDir });
   if (top.code !== 0) throw new CollectError(`Not a git repository: ${opts.repoDir}`);
   const repo = top.stdout.trim();

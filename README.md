@@ -39,7 +39,7 @@ Update with `npx skills update mr-report -g`.
 
 ### Prerequisites and login
 
-- Node.js 22 or newer, and git.
+- Node.js 22 or newer, and git 2.40 or newer.
 - [glab](https://gitlab.com/gitlab-org/cli), logged in once: `glab auth login`
   (for self-hosted GitLab, `glab auth login --hostname <host>`).
 - Optional: [acli](https://developer.atlassian.com/cloud/acli/), logged in

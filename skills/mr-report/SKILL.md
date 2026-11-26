@@ -45,7 +45,8 @@ dependencies.
 
 ## Prerequisites
 
-- **Node.js 22** or newer, and **git**.
+- **Node.js 22** or newer, and **git** 2.40 or newer (`collect` stops on older
+  git, whose merge and attribute commands give wrong results).
 - **glab** (the GitLab CLI), logged in to the MR's GitLab host.
 - **acli** (the Atlassian CLI) logged in to Jira — optional: without it the report has no ticket context and says so.
 - A Figma tool or MCP server — optional, for linked designs.

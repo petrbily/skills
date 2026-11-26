@@ -342,6 +342,44 @@ describe("collectSnapshot", () => {
     expect(existsSync(reportsDir)).toBe(false);
   });
 
+  // merge-tree --write-tree (2.38) and check-attr --source (2.40) quietly
+  // misbehave on older git: merges from main would not be hidden.
+  const withGitVersion = (version: string): Runner => {
+    const inner = okRunner();
+    return async (cmd, args, opts) =>
+      cmd === "git" && args[0] === "--version"
+        ? { code: 0, stdout: `git version ${version}\n`, stderr: "" }
+        : inner(cmd, args, opts);
+  };
+
+  it("stops on git older than 2.40 instead of producing a wrong snapshot", async () => {
+    for (const version of ["2.34.1", "2.39.5 (Apple Git-154)"]) {
+      await expect(
+        collectSnapshot({
+          repoDir: repo,
+          target: "!7",
+          reportsDir,
+          run: withGitVersion(version),
+          now,
+        }),
+      ).rejects.toThrow(
+        `mr-report needs git 2.40 or newer; this is git ${version.split(" ")[0]}. Update git and run collect again.`,
+      );
+    }
+    expect(existsSync(reportsDir)).toBe(false);
+  });
+
+  it("accepts git 2.40", async () => {
+    const result = await collectSnapshot({
+      repoDir: repo,
+      target: "!7",
+      reportsDir,
+      run: withGitVersion("2.40.0"),
+      now,
+    });
+    expect(result.headSha).toBe(headSha);
+  });
+
   it("stops when glab cannot read the MR", async () => {
     const run = runnerWith(() => ({ code: 1, stdout: "" }));
     await expect(

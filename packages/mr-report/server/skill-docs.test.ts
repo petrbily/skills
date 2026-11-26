@@ -89,7 +89,8 @@ describe("skill/SKILL.md", () => {
   it("names its prerequisites", () => {
     const prerequisites = section("Prerequisites");
     expect(prerequisites).toMatch(/Node(\.js)?\s+22/);
-    expect(prerequisites).toMatch(/\bgit\b/);
+    // collect stops on older git (merge-tree --write-tree, check-attr --source).
+    expect(prerequisites).toMatch(/\bgit\*{0,2}\s+2\.40\b/);
     expect(prerequisites).toContain("glab");
     expect(prerequisites).toMatch(/acli[^\n]*optional/i);
   });
