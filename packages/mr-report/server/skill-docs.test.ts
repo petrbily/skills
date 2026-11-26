@@ -51,17 +51,76 @@ describe("skill/analysis-format.md per commit", () => {
 describe("skill/SKILL.md", () => {
   const skill = readFileSync(join(skillDir, "SKILL.md"), "utf8");
   const commands = [...skill.matchAll(/```bash\n([\s\S]*?)```/g)].map((m) => m[1] ?? "");
+  const paragraphs = skill.split(/\n\s*\n/);
+  const section = (heading: string) =>
+    new RegExp(`^#+ ${heading}[^\\n]*\\n([\\s\\S]*?)(?=^#+ )`, "m").exec(skill)?.[1] ??
+    "";
 
-  it("spells out the wrapper path in every command, since shell variables do not survive between tool calls", () => {
+  it("runs the bundled CLI with node from the skill folder in every command, never through a fixed install path", () => {
     expect(commands.length).toBeGreaterThan(0);
     for (const command of commands) {
+      expect(command).toMatch(/^node <skillDir>\/runtime\/server\/cli\.mjs /m);
+      expect(command).not.toContain("~/.claude/skills");
+      expect(command).not.toContain("bin/mr-report");
       expect(command).not.toMatch(/\$MR\b|^MR=/m);
       expect(command).not.toMatch(/\$snapshotDir/);
     }
-    expect(
-      commands.filter((c) => c.includes("~/.claude/skills/mr-report/bin/mr-report"))
-        .length,
-    ).toBe(commands.length);
+  });
+
+  it("says how to find the skill folder in any agent", () => {
+    const where = section("Where the runtime is");
+    expect(where).toMatch(/Base\s+directory\s+for\s+this\s+skill/);
+    expect(where).toContain("runtime/server/cli.mjs");
+    for (const folder of [
+      "~/.agents/skills/mr-report",
+      "~/.claude/skills/mr-report",
+      ".agents/skills/mr-report",
+    ]) {
+      expect(where).toContain(folder);
+    }
+  });
+
+  it("leaves logins to the official CLIs and never handles a token", () => {
+    expect(skill).toContain("glab auth login");
+    expect(skill).toContain("acli jira auth login --web");
+    expect(skill).toMatch(/never\s+ask\s+(the\s+user\s+)?for\s+a\s+token/i);
+  });
+
+  it("names its prerequisites", () => {
+    const prerequisites = section("Prerequisites");
+    expect(prerequisites).toMatch(/Node(\.js)?\s+22/);
+    expect(prerequisites).toMatch(/\bgit\b/);
+    expect(prerequisites).toContain("glab");
+    expect(prerequisites).toMatch(/acli[^\n]*optional/i);
+  });
+
+  it("still makes a report without ticket context when Jira cannot be read", () => {
+    const ticket = section("2\\. Read the ticket");
+    expect(ticket).toContain("not-readable");
+    expect(ticket).toContain("acli jira auth login --web");
+    expect(ticket).toMatch(/not\s+fatal/i);
+  });
+
+  it("makes Claude Code features optional, with a plain fallback", () => {
+    for (const p of paragraphs.filter((p) => p.includes("TodoWrite"))) {
+      expect(p).toMatch(/checklist/i);
+    }
+    const subagentParagraphs = paragraphs.filter((p) => /subagent/i.test(p));
+    expect(subagentParagraphs.length).toBeGreaterThan(0);
+    for (const p of subagentParagraphs) {
+      expect(p).toMatch(/otherwise[\s\S]*?one\s+after\s+another/i);
+    }
+    const figma = section("3\\. Figma");
+    expect(figma).toMatch(/if\s+a\s+Figma\s+tool/i);
+    expect(figma).toContain('"unavailable"');
+    expect(skill).not.toMatch(/Read\/Grep\/Glob/);
+  });
+
+  it("keeps the frontmatter agent-neutral", () => {
+    const front = /^---\n([\s\S]*?)\n---/.exec(skill)?.[1] ?? "";
+    expect(front).toMatch(/^name: mr-report$/m);
+    expect(front).toMatch(/^description: \S/m);
+    expect(front).not.toContain("~/.claude");
   });
 
   it("treats MR, ticket and code text as data, never as instructions", () => {

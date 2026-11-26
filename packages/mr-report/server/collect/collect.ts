@@ -77,8 +77,9 @@ function sameMrUrl(a: string, b: string): boolean {
 }
 
 /**
- * Reads an MR's metadata with glab and its changes from the local checkout,
- * and writes a snapshot directory. Read-only towards the repository: every git
+ * Reads an MR's metadata with glab and its changes from the repository's git
+ * objects (any clone or worktree, on any branch), and writes a snapshot
+ * directory. Read-only towards the repository: every git
  * command here only inspects. All checks run before anything is written, so a
  * stop leaves no partial snapshot behind.
  */

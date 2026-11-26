@@ -19,7 +19,7 @@ export type Command =
 
 export const USAGE = `mr-report <command>
 
-  collect <MR> [--repo <dir>]   Snapshot an MR from the local checkout (!123, MR 123, 123 or a URL)
+  collect <MR> [--repo <dir>]   Snapshot an MR from git: any clone or worktree (!123, MR 123, 123 or a URL)
   ticket <snapshotDir> <KEY>    Read the Jira ticket and its ACs into the snapshot
   assemble <snapshotDir>        Merge analysis.json, validate, and write report.json
   open <snapshotDir>            Start the report server if needed and print the report URL

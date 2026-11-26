@@ -1,6 +1,6 @@
 # analysis.json format
 
-What Claude writes into the snapshot directory. `mr-report assemble` merges it
+What the agent writes into the snapshot directory. `mr-report assemble` merges it
 with the MR, files and ticket data and validates the result; its error
 messages name the exact field (`analysis.json:blocks[0].what`) or the
 cross-reference that is wrong (`ends at line 99 but src/a.ts has 6 lines`).

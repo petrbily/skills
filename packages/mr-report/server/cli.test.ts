@@ -75,6 +75,9 @@ describe("main", () => {
     for (const command of ["collect", "ticket", "assemble", "open", "serve"]) {
       expect(text).toContain(command);
     }
+    // collect reads git objects, so any clone or worktree works, on any branch.
+    expect(text).not.toContain("local checkout");
+    expect(text).toMatch(/any clone or worktree/);
   });
 
   it("open refuses a snapshot that has not been assembled", async () => {
