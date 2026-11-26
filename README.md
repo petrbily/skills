@@ -29,10 +29,11 @@ repository you review. That is the recommended setup.
 
 From the skills.sh pack: `npx skills add https://skills.sh/p/<pack-id> -g`.
 
-Without `-g`, the skills CLI installs into the current project (about 5 MB of
-plain text in `.agents/skills/mr-report`). Do that only if your team commits
-the skill into a shared repository. It has to be repeated in every repository
-and does not change the reports.
+Without `-g`, the skills CLI installs into the current project: about 5 MB of
+plain text in `.agents/skills/mr-report`, plus a link for each agent (such as
+`.claude/skills/mr-report`) and a `skills-lock.json`. Do that only if your
+team commits the skill into a shared repository. It has to be repeated in
+every repository and does not change the reports.
 
 Update with `npx skills update mr-report -g`.
 
