@@ -18,6 +18,10 @@ jobs:
           node-version: 22
           # Newer Node 22 releases bundle a corepack that can start pnpm 12.
           check-latest: true
+          # setup-node v5 caches for the packageManager in package.json by
+          # default and needs pnpm on PATH for that, but corepack only
+          # provides pnpm in the next step.
+          package-manager-cache: false
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
