@@ -79,10 +79,12 @@ Environment overrides: `MR_REPORT_PORT` (default `4380`) and `MR_REPORT_DIR`
 
 ### Agents
 
-- **Claude Code**: tested.
-- Other agents (Codex, Gemini CLI, Cursor, …): the skills CLI installs the skill
-  into `~/.agents/skills/mr-report` and links it for each agent you pick. The
-  agent has to be able to run shell commands. Claude Code features (todo
+- **Claude Code**: tested. Installed for Claude Code alone, the skill is copied
+  into `~/.claude/skills/mr-report`.
+- Other agents (Codex, Gemini CLI, Cursor, …): the skills CLI keeps one copy in
+  `~/.agents/skills/mr-report`, which these agents read, and links Claude Code to
+  it when you pick Claude Code too. The agent has to be able to run shell
+  commands. Claude Code features (todo
   lists, subagents, the Figma connector) are optional, and each has a plain
   fallback.
 
