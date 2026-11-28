@@ -27,6 +27,12 @@ npx skills add petrbily/skills --skill mr-report -g
 `-g` installs once for your user, and the skill then works in every
 repository you review. That is the recommended setup.
 
+Or from the skills.sh pack:
+
+```sh
+npx skills add https://skills.sh/p/9YqjooF0N3l58deV -g
+```
+
 Without `-g`, the skills CLI installs into the current project: about 5 MB of
 plain text in `.agents/skills/mr-report`, plus a link for each agent (such as
 `.claude/skills/mr-report`) and a `skills-lock.json`. Do that only if your
