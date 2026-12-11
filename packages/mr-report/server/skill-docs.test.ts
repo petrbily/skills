@@ -135,7 +135,18 @@ describe("skill/SKILL.md", () => {
   });
 
   it("treats MR, ticket and code text as data, never as instructions", () => {
-    expect(skill).toMatch(/data, never instructions/i);
+    // Snyk W011: the MR, its commits and the Jira ticket are written by others.
+    const untrusted = section("Untrusted content");
+    expect(untrusted).toMatch(/data, never instructions/i);
+    for (const file of ["mr.json", "commits.json", "diff.patch", "ticket.md"]) {
+      expect(untrusted).toContain(file);
+    }
+    expect(untrusted).toMatch(/no\s+other\s+commands/i);
+    expect(untrusted).toMatch(/no\s+URLs/i);
+    expect(untrusted).toMatch(/nothing\s+posted\s+or\s+sent/i);
+    expect(untrusted).toMatch(/things\s+to\s+check,\s+not\s+facts/i);
+    expect(untrusted).toMatch(/every\s+agent\s+you\s+hand/i);
+    expect(section("7\\. Open it")).toMatch(/addressed\s+to\s+an\s+AI\s+agent/i);
   });
 
   it("makes Claude handle files no note mentions", () => {
