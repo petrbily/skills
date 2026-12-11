@@ -82,6 +82,12 @@ Environment overrides: `MR_REPORT_PORT` (default `4380`) and `MR_REPORT_DIR`
   Your agent reads the MR, the ticket and the code the way it reads any other
   file, under your agent's own terms.
 - Credentials found in a diff are reported by location only, never by value.
+- Anyone who can open an MR or edit the ticket writes text your agent reads,
+  so a description, commit message or code comment can try to give it
+  instructions (prompt injection). The skill tells the agent to treat all of
+  it as data, to run only the commands its procedure names, and to list any
+  text aimed at an AI agent in its reply. Your agent's own permission settings
+  remain the real limit on what it can do.
 
 ### Agents
 
